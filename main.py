@@ -5,27 +5,14 @@ import fct_dash
 import niveau
 
 pygame.init()
+pygame.joystick.init()
 
 fenetre = pygame.display.set_mode((800,600))
 horloge = pygame.time.Clock()
 fps = 60
 
-
-
-
-class personnage:
-    def __init__(self,nom):
-          self.nom = nom
-          self.vitesse = 10
-          self.saut = 2
-          self.saut_restant = self.saut
-
-    def dash(self):
-         pass
-
-    def changer_personnage():
-         pass
-
+joy = pygame.joystick.Joystick(0)
+joy.init()
 
 # joueur
 personnage1 = pygame.Rect(0, 0, 30, 30)
@@ -121,8 +108,35 @@ while ouvert :
          #Activation du dash vers la droite
         nb_dash, direction_dash, dash_restant = fct_dash.activation_dash(event, droite, gauche, nb_dash, direction_dash, dash_restant, duree_dash)
 
-    
-    
+        if event.type == pygame.JOYAXISMOTION:
+            print(event)
+
+            #déplacement avec le joystick vers la gauche
+            if event.value > 0.2 and joy.get_axis == 0:
+                vitesse_x = max(vitesse_x - velocite, -vitesse_max)
+
+            #déplacement avec le joystick vers la gauche
+            elif event.value < 0.2 and joy.get_axis == 0:
+                vitesse_x = min(vitesse_x + velocite, vitesse_max)
+        
+            else:
+                # aucune touche ou les deux on ralentit vers 0
+                if vitesse_x > 0:
+                    velociteitesse_x = max(vitesse_x - frottement, 0)
+            
+                elif vitesse_x < 0:
+                    vitesse_x = min(vitesse_x + frottement, 0)
+
+        elif event.type == pygame.JOYBUTTONDOWN:
+            #activation du dash 
+            if event.button == 6 and direction_dash != 0:
+                vitesse_x, vitesse_y, dash_restant, direction_dash = fct_dash.mise_a_jour_dash(direction_dash, dash_restant, vitesse_dash, vitesse_max)
+
+            #activation du saut
+            if event.button == 4 and nb_saut > 0:
+                vitesse_y = saut
+                nb_saut -= 1
+                       
 
       
     # calcul de la vitesse horizontale si l'on presse une touche de deplacement 
@@ -221,3 +235,22 @@ while ouvert :
 
 
 pygame.quit()
+
+
+
+
+
+#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 1, 'value': 1.0})>
+#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 0, 'value': -1.000030518509476})>
+#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 1, 'value': -0.007812738425855281})>
+#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 0, 'value': -0.007812738425855281})>
+#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 1, 'value': 1.0})>
+#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 1, 'value': -0.007812738425855281})>
+#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 0, 'value': 1.0})>
+#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 0, 'value': -0.007812738425855281})>
+#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 0, 'value': -1.000030518509476})>
+#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 0, 'value': -0.007812738425855281})>
+#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 0, 'value': 1.0})>
+#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 0, 'value': -0.007812738425855281})>
+#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 0, 'value': 1.0})>
+#Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 0, 'value': -0.007812738425855281})>
