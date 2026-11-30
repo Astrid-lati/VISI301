@@ -171,6 +171,9 @@ while ouvert :
             ouvert = False
 
 
+        # vrai si un bloc se trouve juste sous les pieds du personnage
+        au_sol = fct_collisions.colision_dessus(liste_bloc, personnage1.move(0, 1), 0) != None
+
         if event.type == pygame.JOYAXISMOTION:
             print(event)
 
@@ -186,7 +189,7 @@ while ouvert :
                 vitesse_x, vitesse_y, dash_restant, direction_dash = fct_dash.mise_a_jour_dash(direction_dash, dash_restant, vitesse_dash, vitesse_max)
 
             #activation du saut
-            if event.button == 4 and nb_saut > 0:
+            if event.button == 4 and nb_saut > 0 and (au_sol or nb_saut_perso > 1):
                 vitesse_y = saut
                 nb_saut -= 1
 
@@ -195,12 +198,12 @@ while ouvert :
                 type_perso = 1
                 nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
 
-            #perso bleu
+            #perso rouge
             if event.button == 2:
                 type_perso = 2
                 nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
 
-            #perso rouge 
+            #perso bleu
             if event.button == 3:
                 type_perso = 3
                 nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
@@ -222,9 +225,10 @@ while ouvert :
 
 
         # on enclanche le saut si l'espace ou la fleche du haut est apuier et si il reste des saut
-        if (event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE and nb_saut > 0) or (event.type == pygame.KEYDOWN and event.key == pygame.K_UP and nb_saut > 0) :
-            vitesse_y = saut
-            nb_saut -= 1
+        if event.type == pygame.KEYDOWN and event.key in (pygame.K_SPACE, pygame.K_UP):
+            if nb_saut > 0 and (au_sol or nb_saut_perso > 1):
+                vitesse_y = saut
+                nb_saut -= 1
 
         #Activation du dash vers la droite
         nb_dash, direction_dash, dash_restant = fct_dash.activation_dash(event, droite, gauche, nb_dash, direction_dash, dash_restant, duree_dash)
