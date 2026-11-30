@@ -15,8 +15,8 @@ temps_depart = pygame.time.get_ticks()
 horloge = pygame.time.Clock()
 fps = 60
 
-joy = pygame.joystick.Joystick(0)
-joy.init()
+#joy = pygame.joystick.Joystick(0)
+#joy.init()
 
 # joueur
 personnage1 = pygame.Rect(0, 0, 30, 30)
@@ -64,7 +64,40 @@ blanc = (255,255,255)
 marron = (100,100,100)  # n'as rien d'un marron
 
 
-fond = background.creation_fond('samples/Backgroundv1.png')
+fond = background.creation_fond('samples/Background.png')
+fond_acceuil = background.creation_fond('samples/Background2.png')
+
+main_menu = True
+
+class Button():
+    def __init__(self, x, y , image):
+        self.image = image
+        self.rect = self.image.get_rect()
+        self.rect.x = x
+        self.rect.y = y
+        self.clicked = False
+
+    def draw(self):
+        action = False
+
+        pos = pygame.mouse.get_pos()
+
+        if self.rect.collidepoint(pos):
+            if pygame.mouse.get_pressed()[0] == 1 and self.clicked == False:
+                action = True
+                self.clicked = True
+
+        if pygame.mouse.get_pressed()[0] == 0:
+            self.clicked = False
+
+        fenetre.blit(self.image, self.rect)
+
+        return action
+
+img_start = background.load_image('samples/bouton_start2.png', 72, 72)
+start_button = Button(200,250, img_start)
+img_exit = background.load_image('samples/bouton_exit2.png', 72, 72)
+exit_button = Button(500, 250, img_exit)
 
 map1 = [
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
@@ -253,23 +286,32 @@ while ouvert :
 
 
     fenetre.fill(noir)
-    background.insertion_fond(fenetre, fond)     # on met le fond
-    world.draw(fenetre, camera_x)
 
-    if type_perso == 1:
-        pygame.draw.rect(fenetre, vert, personnage1.move(-camera_x, 0))
-    elif type_perso == 2:
-        pygame.draw.rect(fenetre, rouge, personnage1.move(-camera_x, 0))
+    if main_menu == True:
+            background.insertion_fond(fenetre, fond_acceuil)
+            if start_button.draw():
+                 main_menu = False
+            if exit_button.draw():
+                ouvert = False
+
     else:
-        pygame.draw.rect(fenetre, bleu, personnage1.move(-camera_x, 0))
+        background.insertion_fond(fenetre, fond)     # on met le fond
+        world.draw(fenetre, camera_x)
 
+        if type_perso == 1:
+            pygame.draw.rect(fenetre, vert, personnage1.move(-camera_x, 0))
+        elif type_perso == 2:
+            pygame.draw.rect(fenetre, rouge, personnage1.move(-camera_x, 0))
+        else:
+            pygame.draw.rect(fenetre, bleu, personnage1.move(-camera_x, 0))
+        fenetre.blit(texte, (largeur_fenetre // 2 -90, 20))   # timer
 
     
     #pygame.draw.rect(fenetre, marron,sol1)
     #pygame.draw.rect(fenetre, marron,sol2)
     #pygame.draw.rect(fenetre, marron,bloc1)
    
-    fenetre.blit(texte, (largeur_fenetre // 2 -90, 20))   # timer
+
    
 
     #Activation du rebond 
