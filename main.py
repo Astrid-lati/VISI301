@@ -91,6 +91,18 @@ class Button():
             self.clicked = False
 
         fenetre.blit(self.image, self.rect)
+        return action
+
+    def draw_manette(self, manette_bouton):
+        action = False
+        if manette_bouton == 1 and self.clicked == False:
+            action = True
+            self.clicked = True
+
+        if manette_bouton == 0:
+            self.clicked = False
+
+        fenetre.blit(self.image, self.rect)
 
         return action
 
@@ -121,9 +133,14 @@ largeur_niveau = world.largeur()
 largeur_fenetre = 800
 
 axe_x = 0
+bouton0 = 0
+bouton1 = 0
 ouvert = True 
 
 while ouvert : 
+    bouton0 = 0
+    bouton1 = 0
+
     touches = pygame.key.get_pressed()
          
     # touche de deplacement 
@@ -159,31 +176,70 @@ while ouvert :
                 vitesse_y = saut
                 nb_saut -= 1
 
+            #perso vert
+            if event.button == 5:
+                type_perso = 1
+                nb_saut_perso = 2  
+                nb_dash_perso = 0 
+                saut = -10
+
+            #perso bleu
+            if event.button == 2:
+                type_perso = 2
+                nb_saut_perso = 1
+                nb_dash_perso = 1
+                saut = -10
+
+            #perso rouge 
+            if event.button == 3:
+                type_perso = 3
+                nb_saut_perso = 1
+                nb_dash_perso = 0
+                saut = -20
+
+            #respawn
+            if event.button == 8:
+                personnage1.y = 0
+                personnage1.x = 100
+                vitesse_y = 100
+
+            #
+            if event.button == 0:
+                bouton0 = 1
+
+
+            if event.button == 1:
+                bouton1 = 1
+
+            if event.button == 7:
+                main_menu = not main_menu
+
+
         # on enclanche le saut si l'espace ou la fleche du haut est apuier et si il reste des saut
         if (event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE and nb_saut > 0) or (event.type == pygame.KEYDOWN and event.key == pygame.K_UP and nb_saut > 0) :
             vitesse_y = saut
             nb_saut -= 1
 
-            #Activation du dash vers la droite
+        #Activation du dash vers la droite
         nb_dash, direction_dash, dash_restant = fct_dash.activation_dash(event, droite, gauche, nb_dash, direction_dash, dash_restant, duree_dash)
 
         if (event.type == pygame.KEYDOWN and event.key == pygame.K_f) :
-                    type_perso = 1
-                    nb_saut_perso = 2  
-                    nb_dash_perso = 0 
-                    saut = -10
+            type_perso = 1
+            nb_saut_perso = 2  
+            nb_dash_perso = 0 
+            saut = -10
 
         elif (event.type == pygame.KEYDOWN and event.key == pygame.K_g) :
-                    type_perso = 2
-                    nb_saut_perso = 1
-                    nb_dash_perso = 1
-                    saut = -10
+            type_perso = 2
+            nb_saut_perso = 1
+            nb_dash_perso = 1
+            saut = -10
                     
         elif (event.type == pygame.KEYDOWN and event.key == pygame.K_h) :
-                    type_perso = 3
-                    nb_saut_perso = 1
-                    nb_dash_perso = 0
-                    saut = -20
+            type_perso = 3
+            nb_saut_perso = 1
+            nb_dash_perso = 0
+            saut = -20
         
         
     
@@ -252,11 +308,6 @@ while ouvert :
         vitesse_y = 0
         personnage1.top = bloc.bottom
 
-
-
-
-
-
     # respawn
     if touches[pygame.K_j]:
         personnage1.y = 0
@@ -281,15 +332,14 @@ while ouvert :
 
     if main_menu == True:
         background.insertion_fond(fenetre, fond_acceuil)
-        if start_button.draw():
+        if start_button.draw() or start_button.draw_manette(bouton0):
              main_menu = False
-        if exit_button.draw():
+        if exit_button.draw() or exit_button.draw_manette(bouton1):
             ouvert = False
 
     else :
         background.insertion_fond(fenetre, fond)     # on met le fond
         world.draw(fenetre, camera_x)
-        draw_grid()
 
         if type_perso == 1:
             pygame.draw.rect(fenetre, vert, personnage1.move(-camera_x, 0))
@@ -299,22 +349,7 @@ while ouvert :
             pygame.draw.rect(fenetre, bleu, personnage1.move(-camera_x, 0))
 
 
-    
-    #pygame.draw.rect(fenetre, marron,sol1)
-    #pygame.draw.rect(fenetre, marron,sol2)
-    #pygame.draw.rect(fenetre, marron,bloc1)
-
-    #else:
-    # creation des image a afficher 
-    #background.insertion_fond(fenetre, fond)
-    #fenetre.blit(obs1,obs1_rect)
-    #fenetre.blit(obs2,obs2_rect)
-    #fenetre.blit(obs3,obs3_rect)
-    #fenetre.blit(obs4,obs4_rect)
-
     fenetre.blit(texte, (largeur_fenetre // 2 -90, 20))   # timer
-
-    #Activation du rebond 
 
     # affichage du resultat
     pygame.display.flip()
@@ -323,22 +358,3 @@ while ouvert :
 
 
 pygame.quit()
-
-
-
-
-
-#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 1, 'value': 1.0})>
-#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 0, 'value': -1.000030518509476})>
-#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 1, 'value': -0.007812738425855281})>
-#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 0, 'value': -0.007812738425855281})>
-#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 1, 'value': 1.0})>
-#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 1, 'value': -0.007812738425855281})>
-#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 0, 'value': 1.0})>
-#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 0, 'value': -0.007812738425855281})>
-#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 0, 'value': -1.000030518509476})>
-#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 0, 'value': -0.007812738425855281})>
-#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 0, 'value': 1.0})>
-#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 0, 'value': -0.007812738425855281})>
-#<Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 0, 'value': 1.0})>
-#Event(1536-JoyAxisMotion {'joy': 0, 'instance_id': 0, 'axis': 0, 'value': -0.007812738425855281})>
