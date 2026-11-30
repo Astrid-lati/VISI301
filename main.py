@@ -16,8 +16,11 @@ temps_depart = pygame.time.get_ticks()
 horloge = pygame.time.Clock()
 fps = 60
 
-joy = pygame.joystick.Joystick(0)
-joy.init()
+
+joy = None
+if pygame.joystick.get_count() > 0:
+    joy = pygame.joystick.Joystick(0)
+    joy.init()
 
 # joueur
 personnage1 = pygame.Rect(0, 0, 30, 30)
