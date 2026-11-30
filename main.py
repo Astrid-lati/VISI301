@@ -1,4 +1,5 @@
 import pygame 
+from changement_perso import changer_perso
 import fct_collisions
 import background
 import fct_dash
@@ -192,29 +193,21 @@ while ouvert :
             #perso vert
             if event.button == 5:
                 type_perso = 1
-                nb_saut_perso = 2  
-                nb_dash_perso = 0 
-                saut = -10
+                nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
 
             #perso bleu
             if event.button == 2:
                 type_perso = 2
-                nb_saut_perso = 1
-                nb_dash_perso = 1
-                saut = -10
+                nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
 
             #perso rouge 
             if event.button == 3:
                 type_perso = 3
-                nb_saut_perso = 1
-                nb_dash_perso = 0
-                saut = -20
+                nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
 
             #respawn
             if event.button == 8:
-                personnage1.y = 0
-                personnage1.x = 100
-                vitesse_y = 100
+                personnage1, vitesse_y, temps_depart = respawn.respawn(personnage1, vitesse_y, temps_depart)
 
             #
             if event.button == 0:
@@ -238,21 +231,15 @@ while ouvert :
 
         if (event.type == pygame.KEYDOWN and event.key == pygame.K_f) :
             type_perso = 1
-            nb_saut_perso = 2  
-            nb_dash_perso = 0 
-            saut = -10
+            nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
 
         elif (event.type == pygame.KEYDOWN and event.key == pygame.K_g) :
             type_perso = 2
-            nb_saut_perso = 1
-            nb_dash_perso = 1
-            saut = -10
+            nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
                     
         elif (event.type == pygame.KEYDOWN and event.key == pygame.K_h) :
             type_perso = 3
-            nb_saut_perso = 1
-            nb_dash_perso = 0
-            saut = -20
+            nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
         
         
     
@@ -267,12 +254,11 @@ while ouvert :
         elif droite and not gauche:
             vitesse_x = min(vitesse_x + velocite, vitesse_max)
 
-        if abs(axe_x) > 0.2:
-            #déplacement avec le joystick vers la gauche
-            if axe_x > 0:
-                vitesse_x = min(vitesse_x + velocite, vitesse_max)
-            else:
-                vitesse_x = max(vitesse_x - velocite, -vitesse_max)
+        elif axe_x > 0.2:
+            vitesse_x = min(vitesse_x + velocite, vitesse_max)
+
+        elif axe_x < -0.2:
+            vitesse_x = max(vitesse_x - velocite, -vitesse_max)
 
         else:
             # aucune touche ou les deux on ralentit vers 0
