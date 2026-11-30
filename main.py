@@ -3,6 +3,7 @@ import fct_collisions
 import background
 import fct_dash
 import niveau
+import respawn
 
 pygame.init()
 pygame.joystick.init()
@@ -64,6 +65,14 @@ blanc = (255,255,255)
 marron = (100,100,100)  # n'as rien d'un marron
 
 
+miliseconde = 0
+minutes = 0
+secondes = 0
+centieme_de_seconde = 0
+
+mort = False
+
+
 fond = background.creation_fond('samples/Background.png')
 fond_acceuil = background.creation_fond('samples/Background2.png')
 
@@ -119,7 +128,7 @@ world = niveau.Niveau(map1)
 liste_bloc = world.list_rect()
 largeur_niveau = world.largeur()
 largeur_fenetre = 800
-
+longueur_fenetre = 600
 
 ouvert = True 
 
@@ -262,11 +271,17 @@ while ouvert :
 
     # respawn et reset le timer
     if touches[pygame.K_j]:
-        personnage1.y = 0
-        personnage1.x = 100
-        vitesse_y = 100
-        temps_depart = pygame.time.get_ticks()
+        personnage1, vitesse_y, temps_depart = respawn.respawn(personnage1, vitesse_y, temps_depart)
 
+    if personnage1.y > longueur_fenetre+100:
+        personnage1, vitesse_y, temps_depart = respawn.respawn(personnage1, vitesse_y, temps_depart)
+        timeur_mort = pygame.time.get_ticks()
+        mort = True
+        
+        
+
+
+        
 
 
     # position de la camera
@@ -281,8 +296,6 @@ while ouvert :
     secondes = (miliseconde // 1000) % 60
     centieme_de_seconde = (miliseconde // 10) % 100
     texte = police.render("Temps : " + str(minutes) + ":" + str(secondes) + ":" + str(centieme_de_seconde), True, blanc)
-    fenetre.blit(texte, (10, 10))
-
 
 
     fenetre.fill(noir)
@@ -304,14 +317,20 @@ while ouvert :
             pygame.draw.rect(fenetre, rouge, personnage1.move(-camera_x, 0))
         else:
             pygame.draw.rect(fenetre, bleu, personnage1.move(-camera_x, 0))
-        fenetre.blit(texte, (largeur_fenetre // 2 -90, 20))   # timer
+
+        #timer
+        fenetre.blit(texte, (largeur_fenetre // 2 -90, 20))  
+
+        if mort:    # Affiche GAME OVER pendant 3 secondes si le joueur est mort
+            texte_mort = police.render("GAME OVER", True, rouge)
+            fenetre.blit(texte_mort, (largeur_fenetre // 2 - 100, longueur_fenetre // 2 -100))
+            if pygame.time.get_ticks() - timeur_mort > 3000:  
+                mort = False  
 
     
     #pygame.draw.rect(fenetre, marron,sol1)
     #pygame.draw.rect(fenetre, marron,sol2)
     #pygame.draw.rect(fenetre, marron,bloc1)
-   
-
    
 
     #Activation du rebond 
