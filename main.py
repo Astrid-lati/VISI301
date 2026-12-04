@@ -27,15 +27,6 @@ if pygame.joystick.get_count() > 0:
 personnage1 = pygame.Rect(0, 0, 30, 30)
 type_perso = 1
 
-# bloque
-#sol1 = pygame.Rect(0, 450, 300, 150)
-#sol2 = pygame.Rect(400, 450, 400, 150)
-#bloc1 = pygame.Rect(400, 150, 400, 150)
-
-#liste_bloc = [sol1, sol2, bloc1]
-
-
-
 #statistique
 vitesse_y = 0
 vitesse_x = 0
@@ -124,22 +115,7 @@ start_button = Button(200,250, img_start)
 img_exit = background.load_image('samples/bouton_exit2.png', 72, 72)
 exit_button = Button(500, 250, img_exit)
 
-map1 = [
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,3,3,3,0,0,0,0,0,0,0,0,0,3,3,3,0,0,0,0,0,0,0],
-    [2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,3,3,3,0,0,0,0,0,0,0,0,0,3,3,3,0,0,0,0,0,0,0,0],
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-    [1,1,1,1,1,0,0,0,1,1,1,1,1,0,0,0,1,1,1,1,1,0,0,0,1,1,1,1,1,0,0,0],
-    [1,1,1,1,1,0,0,0,1,1,1,1,1,0,0,0,1,1,1,1,1,0,0,0,1,1,1,1,1,0,0,0]
-]
-
-world = niveau.Niveau(map1)
+world = niveau.Niveau('niveau1.txt')
 
 liste_bloc = world.list_rect()
 largeur_niveau = world.largeur()
@@ -156,37 +132,25 @@ while ouvert :
     bouton1 = 0
 
     touches = pygame.key.get_pressed()
-         
-    # touche de deplacement 
     gauche = touches[pygame.K_LEFT] or touches[pygame.K_q]
     droite = touches[pygame.K_RIGHT] or touches[pygame.K_d]
-    # touches[pygame.K_j]
-    
-        
-    
-    
-    # boucle pour la fermeture de la page 
+
+    #boulce pour la fermetuer de la page
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             ouvert = False
 
-
-        # vrai si un bloc se trouve juste sous les pieds du personnage
-        au_sol = fct_collisions.colision_dessus(liste_bloc, personnage1.move(0, 1), 0) != None
-
         if event.type == pygame.JOYAXISMOTION:
-            print(event)
-
             if event.axis == 0:
                 axe_x = event.value
 
-
-
-
         if event.type == pygame.JOYBUTTONDOWN:
             #activation du dash 
-            if event.button == 6 and direction_dash != 0:
+            if event.button == 6 and direction_dash !=0:
                 vitesse_x, vitesse_y, dash_restant, direction_dash = fct_dash.mise_a_jour_dash(direction_dash, dash_restant, vitesse_dash, vitesse_max)
+
+            # vrai si un bloc se trouve juste sous les pieds du personnage
+            au_sol = fct_collisions.colision_dessus(liste_bloc, personnage1.move(0, 1), 0) != None
 
             #activation du saut
             if event.button == 4 and nb_saut > 0 and (au_sol or nb_saut_perso > 1):
@@ -212,10 +176,8 @@ while ouvert :
             if event.button == 8:
                 personnage1, vitesse_y, temps_depart = respawn.respawn(personnage1, vitesse_y, temps_depart)
 
-            #
             if event.button == 0:
                 bouton0 = 1
-
 
             if event.button == 1:
                 bouton1 = 1
@@ -223,9 +185,8 @@ while ouvert :
             if event.button == 7:
                 main_menu = not main_menu
 
-
-        # on enclanche le saut si l'espace ou la fleche du haut est apuier et si il reste des saut
         if event.type == pygame.KEYDOWN and event.key in (pygame.K_SPACE, pygame.K_UP):
+            au_sol = fct_collisions.colision_dessus(liste_bloc, personnage1.move(0, 1), 0) != None
             if nb_saut > 0 and (au_sol or nb_saut_perso > 1):
                 vitesse_y = saut
                 nb_saut -= 1
@@ -233,117 +194,104 @@ while ouvert :
         #Activation du dash vers la droite
         nb_dash, direction_dash, dash_restant = fct_dash.activation_dash(event, droite, gauche, nb_dash, direction_dash, dash_restant, duree_dash)
 
-        if (event.type == pygame.KEYDOWN and event.key == pygame.K_f) :
-            type_perso = 1
-            nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
-
-        elif (event.type == pygame.KEYDOWN and event.key == pygame.K_g) :
-            type_perso = 2
-            nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
-                    
-        elif (event.type == pygame.KEYDOWN and event.key == pygame.K_h) :
-            type_perso = 3
-            nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
-        
-        
-    
-          
-    # calcul de la vitesse horizontale si l'on presse une touche de deplacement 
-    if direction_dash != 0:
-        vitesse_x, vitesse_y, dash_restant, direction_dash = fct_dash.mise_a_jour_dash(direction_dash, dash_restant, vitesse_dash, vitesse_max)
-    else:    
-        if gauche and not droite:
-            vitesse_x = max(vitesse_x - velocite, -vitesse_max)
-
-        elif droite and not gauche:
-            vitesse_x = min(vitesse_x + velocite, vitesse_max)
-
-        elif axe_x > 0.2:
-            vitesse_x = min(vitesse_x + velocite, vitesse_max)
-
-        elif axe_x < -0.2:
-            vitesse_x = max(vitesse_x - velocite, -vitesse_max)
-
-        else:
-            # aucune touche ou les deux on ralentit vers 0
-            if vitesse_x > 0:
-                vitesse_x = max(vitesse_x - frottement, 0)
-
-            elif vitesse_x < 0:
-                vitesse_x = min(vitesse_x + frottement, 0)
-
-    # déplacement horizontal
-    personnage1.x += vitesse_x
-
-
-    # on aplique les colision en x
-    bloc = fct_collisions.colision_droite (liste_bloc, personnage1, vitesse_x)
-    if bloc != None:
-        vitesse_x = 0
-        personnage1.left = bloc.right
-    
-    
-    bloc = fct_collisions.colision_gauche (liste_bloc, personnage1, vitesse_x)
-    if bloc != None:
-        vitesse_x = 0
-        personnage1.right = bloc.left
-    
-    
-
-    # calcule de la vitesse de chute 
-    vitesse_y += gravite
-    # déplacement vertical
-    personnage1.y += vitesse_y
-
-
-
-    # on aplique les colision en y
-    bloc = fct_collisions.colision_dessus (liste_bloc, personnage1, vitesse_y)
-    if bloc != None:
-        vitesse_y = 0
-        personnage1.bottom = bloc.top
-        nb_saut = nb_saut_perso
-        nb_dash = nb_dash_perso
-            
-
-    bloc = fct_collisions.colision_dessous (liste_bloc, personnage1, vitesse_y)
-    if bloc != None:
-        vitesse_y = 0
-        personnage1.top = bloc.bottom
-
-    # respawn
-    if touches[pygame.K_j]:
-        personnage1, vitesse_y, temps_depart = respawn.respawn(personnage1, vitesse_y, temps_depart)
-
-    if personnage1.y > longueur_fenetre+100:
-        personnage1, vitesse_y, temps_depart = respawn.respawn(personnage1, vitesse_y, temps_depart)
-        timeur_mort = pygame.time.get_ticks()
-        mort = True
-        
-
-    # position de la camera
-    camera_x = personnage1.centerx - largeur_fenetre // 2
-    camera_x = max(0, min(camera_x, largeur_niveau - largeur_fenetre))
-
-    # calcul timer
-    miliseconde = pygame.time.get_ticks() - temps_depart
-    minutes = miliseconde // 60000
-    secondes = (miliseconde // 1000) % 60
-    centieme_de_seconde = (miliseconde // 10) % 100
-    texte = police.render("Temps : " + str(minutes) + ":" + str(secondes) + ":" + str(centieme_de_seconde), True, blanc)
+        # on enclanche le saut si l'espace ou la fleche du haut est apuier et si il reste des saut
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_f:
+                type_perso = 1
+                nb_saut, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
+            elif event.key == pygame.K_g:
+                type_perso = 2
+                nb_saut, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
+            elif  event.key == pygame.K_h:
+                type_perso = 3
+                nb_saut, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
 
     # creation des image a afficher 
     fenetre.fill(noir)
 
-    if main_menu == True:
+    if main_menu:
+
         background.insertion_fond(fenetre, fond_acceuil)
         if start_button.draw() or start_button.draw_manette(bouton0):
-             main_menu = False
+            main_menu = False
+            temps_depart = pygame.time.get_ticks()
         if exit_button.draw() or exit_button.draw_manette(bouton1):
             ouvert = False
+    else:
 
-    else :
-        background.insertion_fond(fenetre, fond)     # on met le fond
+        # calcul de la vitesse horizontale si l'on presse une touche de deplacement 
+        if direction_dash != 0:
+            vitesse_x, vitesse_y, dash_restant, direction_dash = fct_dash.mise_a_jour_dash(direction_dash, dash_restant, vitesse_dash, vitesse_max)
+        else:
+            if gauche and not droite:
+                vitesse_x = max(vitesse_x - velocite, -vitesse_max)
+            elif droite and not gauche:
+                vitesse_x = min(vitesse_x + velocite, vitesse_max)
+            elif abs(axe_x) > 0.2:
+                if axe_x > 0:
+                    vitesse_x = min(vitesse_x + velocite, vitesse_max)
+                else:
+                    vitesse_x = max(vitesse_x - velocite, -vitesse_max)
+            else:
+                # aucune touche ou les deux on ralentit vers 0
+                if vitesse_x > 0:
+                    vitesse_x = max(vitesse_x - frottement, 0)
+                else:
+                    vitesse_x = min(vitesse_x + frottement, 0)
+
+        # déplacement horizontal
+        personnage1.x += vitesse_x
+
+        # on aplique les colision en x
+        bloc = fct_collisions.colision_droite(liste_bloc, personnage1, vitesse_x)
+        if bloc != None:
+            vitesse_x = 0
+            personnage1.left = bloc.right
+
+        bloc = fct_collisions.colision_gauche(liste_bloc, personnage1, vitesse_x)
+        if bloc != None:
+            vitesse_x = 0
+            personnage1.right = bloc.left
+
+        # calcule de la vitesse de chute 
+        vitesse_y += gravite
+        # déplacement vertical
+        personnage1.y += vitesse_y
+
+        # on aplique les colision en y
+        bloc = fct_collisions.colision_dessus(liste_bloc, personnage1, vitesse_y)
+        if bloc != None:
+            vitesse_y = 0
+            personnage1.bottom = bloc.top
+            nb_saut = nb_saut_perso
+            nb_dash = nb_dash_perso
+
+        bloc = fct_collisions.colision_dessous(liste_bloc, personnage1, vitesse_y)
+        if bloc != None:
+            vitesse_y = 0
+            personnage1.top = bloc.bottom
+
+        # respawn
+        if touches[pygame.K_j]:
+            personnage1, vitesse_y, temps_depart = respawn.respawn(personnage1, vitesse_y, temps_depart)
+
+        if personnage1.y > longueur_fenetre + 100:
+            personnage1, vitesse_y, temps_depart = respawn.respawn(personnage1, vitesse_y, temps_depart)
+            timeur_mort = pygame.time.get_ticks()
+            mort = True
+
+        # position de la camera
+        camera_x = personnage1.centerx - largeur_fenetre // 2
+        camera_x = max(0, min(camera_x, largeur_niveau - largeur_fenetre))
+
+        # calcul timer
+        miliseconde = pygame.time.get_ticks() - temps_depart
+        minutes = miliseconde // 60000
+        secondes = (miliseconde // 1000) % 60
+        centieme_de_seconde = (miliseconde // 10) % 100
+        texte = police.render("Temps : " + str(minutes) + ":" + str(secondes) + ":" + str(centieme_de_seconde), True, blanc)
+
+        background.insertion_fond(fenetre, fond)  # on met le fond
         world.draw(fenetre, camera_x)
 
         if type_perso == 1:
@@ -353,24 +301,16 @@ while ouvert :
         else:
             pygame.draw.rect(fenetre, bleu, personnage1.move(-camera_x, 0))
 
-
         #timer
-        fenetre.blit(texte, (largeur_fenetre // 2 -90, 20))  
+        fenetre.blit(texte, (largeur_fenetre // 2 - 90, 20))
 
-        if mort:    # Affiche GAME OVER pendant 3 secondes si le joueur est mort
+        if mort:
             texte_mort = police.render("GAME OVER", True, rouge)
-            fenetre.blit(texte_mort, (largeur_fenetre // 2 - 100, longueur_fenetre // 2 -100))
-            if pygame.time.get_ticks() - timeur_mort > 3000:  
+            fenetre.blit(texte_mort, (largeur_fenetre // 2 - 100, longueur_fenetre // 2 - 100))
+            if pygame.time.get_ticks() - timeur_mort > 3000:
                 mort = False
-
-
-    fenetre.blit(texte, (largeur_fenetre // 2 -90, 20))   # timer
-
 
     # affichage du resultat
     pygame.display.flip()
     horloge.tick(fps)
-
-
-
 pygame.quit()
