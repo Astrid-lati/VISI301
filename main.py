@@ -198,13 +198,13 @@ while ouvert :
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_f:
                 type_perso = 1
-                nb_saut, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
+                nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
             elif event.key == pygame.K_g:
                 type_perso = 2
-                nb_saut, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
+                nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
             elif  event.key == pygame.K_h:
                 type_perso = 3
-                nb_saut, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
+                nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
 
     # creation des image a afficher 
     fenetre.fill(noir)
