@@ -67,6 +67,10 @@ centieme_de_seconde = 0
 
 mort = False
 
+# caracterirtique mode admin
+mode_admin = False
+vitesse_admin = 10
+
 
 fond = background.creation_fond('samples/Background.png')
 fond_acceuil = background.creation_fond('samples/Background2.png')
@@ -166,6 +170,7 @@ while ouvert :
             if event.button == 2:
                 type_perso = 2
                 nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
+                nb_dash = 1
 
             #perso bleu
             if event.button == 3:
@@ -185,7 +190,7 @@ while ouvert :
             if event.button == 7:
                 main_menu = not main_menu
 
-        if event.type == pygame.KEYDOWN and event.key in (pygame.K_SPACE, pygame.K_UP):
+        if event.type == pygame.KEYDOWN and event.key in (pygame.K_SPACE, pygame.K_UP)and not mode_admin:
             au_sol = fct_collisions.colision_dessus(liste_bloc, personnage1.move(0, 1), 0) != None
             if nb_saut > 0 and (au_sol or nb_saut_perso > 1):
                 vitesse_y = saut
@@ -195,16 +200,27 @@ while ouvert :
         nb_dash, direction_dash, dash_restant = fct_dash.activation_dash(event, droite, gauche, nb_dash, direction_dash, dash_restant, duree_dash)
 
         # on enclanche le saut si l'espace ou la fleche du haut est apuier et si il reste des saut
-        if event.type == pygame.KEYDOWN:
+        if event.type == pygame.KEYDOWN and not mode_admin:
+            # perso vert
             if event.key == pygame.K_f:
                 type_perso = 1
                 nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
+            # perso rouge
             elif event.key == pygame.K_g:
                 type_perso = 2
                 nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
+                nb_dash = 1
+            # perso bleu
             elif  event.key == pygame.K_h:
                 type_perso = 3
                 nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
+
+        # activation du mode admin
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_k:
+            mode_admin = not mode_admin
+            vitesse_x = 0
+            vitesse_y = 0
+            direction_dash = 0      # annule un dash en cours
 
     # creation des image a afficher 
     fenetre.fill(noir)
@@ -219,69 +235,96 @@ while ouvert :
             ouvert = False
     else:
 
-        # calcul de la vitesse horizontale si l'on presse une touche de deplacement 
-        if direction_dash != 0:
-            vitesse_x, vitesse_y, dash_restant, direction_dash = fct_dash.mise_a_jour_dash(direction_dash, dash_restant, vitesse_dash, vitesse_max)
+        # vol libre : pas de gravité, pas de collisions, pas de mort
+        if mode_admin:
+            
+            haut = touches[pygame.K_UP] or touches[pygame.K_z]
+            bas = touches[pygame.K_DOWN] or touches[pygame.K_s]
+
+            vx = 0
+            vy = 0
+            if gauche:
+                vx -= vitesse_admin
+            if droite:
+                vx += vitesse_admin
+            if haut:
+                vy -= vitesse_admin
+            if bas:
+                vy += vitesse_admin
+
+            personnage1.x += vx
+            personnage1.y += vy 
+
+            # on garde le perso dans le cadre du niveau 
+            personnage1.x = max(0, min(personnage1.x, largeur_niveau - personnage1.width))
+            personnage1.y = max(-200, min(personnage1.y, longueur_fenetre))
+
         else:
-            if gauche and not droite:
-                vitesse_x = max(vitesse_x - velocite, -vitesse_max)
-            elif droite and not gauche:
-                vitesse_x = min(vitesse_x + velocite, vitesse_max)
-            elif abs(axe_x) > 0.2:
-                if axe_x > 0:
-                    vitesse_x = min(vitesse_x + velocite, vitesse_max)
-                else:
-                    vitesse_x = max(vitesse_x - velocite, -vitesse_max)
+
+            # calcul de la vitesse horizontale si l'on presse une touche de deplacement 
+            if direction_dash != 0:
+                vitesse_x, vitesse_y, dash_restant, direction_dash = fct_dash.mise_a_jour_dash(direction_dash, dash_restant, vitesse_dash, vitesse_max)
             else:
-                # aucune touche ou les deux on ralentit vers 0
-                if vitesse_x > 0:
-                    vitesse_x = max(vitesse_x - frottement, 0)
+                if gauche and not droite:
+                    vitesse_x = max(vitesse_x - velocite, -vitesse_max)
+                elif droite and not gauche:
+                    vitesse_x = min(vitesse_x + velocite, vitesse_max)
+                elif abs(axe_x) > 0.2:
+                    if axe_x > 0:
+                        vitesse_x = min(vitesse_x + velocite, vitesse_max)
+                    else:
+                        vitesse_x = max(vitesse_x - velocite, -vitesse_max)
                 else:
-                    vitesse_x = min(vitesse_x + frottement, 0)
+                    # aucune touche ou les deux on ralentit vers 0
+                    if vitesse_x > 0:
+                        vitesse_x = max(vitesse_x - frottement, 0)
+                    else:
+                        vitesse_x = min(vitesse_x + frottement, 0)
 
-        # déplacement horizontal
-        personnage1.x += vitesse_x
+            # déplacement horizontal
+            personnage1.x += vitesse_x
 
-        # on aplique les colision en x
-        bloc = fct_collisions.colision_droite(liste_bloc, personnage1, vitesse_x)
-        if bloc != None:
-            vitesse_x = 0
-            personnage1.left = bloc.right
+            # on aplique les colision en x
+            bloc = fct_collisions.colision_droite(liste_bloc, personnage1, vitesse_x)
+            if bloc != None:
+                vitesse_x = 0
+                personnage1.left = bloc.right
 
-        bloc = fct_collisions.colision_gauche(liste_bloc, personnage1, vitesse_x)
-        if bloc != None:
-            vitesse_x = 0
-            personnage1.right = bloc.left
+            bloc = fct_collisions.colision_gauche(liste_bloc, personnage1, vitesse_x)
+            if bloc != None:
+                vitesse_x = 0
+                personnage1.right = bloc.left
 
-        # calcule de la vitesse de chute 
-        if direction_dash != 0:
-            vitesse_y = 0              # pas de chute pendant le dash
-        else:
-            vitesse_y += gravite
-        # déplacement vertical
-        personnage1.y += vitesse_y
+            # calcule de la vitesse de chute 
+            if direction_dash != 0:
+                vitesse_y = 0              # pas de chute pendant le dash
+            else:
+                vitesse_y += gravite
+            # déplacement vertical
+            personnage1.y += vitesse_y
 
-        # on aplique les colision en y
-        bloc = fct_collisions.colision_dessus(liste_bloc, personnage1, vitesse_y)
-        if bloc != None:
-            vitesse_y = 0
-            personnage1.bottom = bloc.top
-            nb_saut = nb_saut_perso
-            nb_dash = nb_dash_perso
+            # on aplique les colision en y
+            bloc = fct_collisions.colision_dessus(liste_bloc, personnage1, vitesse_y)
+            if bloc != None:
+                vitesse_y = 0
+                personnage1.bottom = bloc.top
+                nb_saut = nb_saut_perso
+                nb_dash = nb_dash_perso
 
-        bloc = fct_collisions.colision_dessous(liste_bloc, personnage1, vitesse_y)
-        if bloc != None:
-            vitesse_y = 0
-            personnage1.top = bloc.bottom
+            bloc = fct_collisions.colision_dessous(liste_bloc, personnage1, vitesse_y)
+            if bloc != None:
+                vitesse_y = 0
+                personnage1.top = bloc.bottom
 
-        # respawn
-        if touches[pygame.K_j]:
-            personnage1, vitesse_y, temps_depart = respawn.respawn(personnage1, vitesse_y, temps_depart)
+            # respawn
+            if touches[pygame.K_j]:
+                personnage1, vitesse_y, temps_depart = respawn.respawn(personnage1, vitesse_y, temps_depart)
 
-        if personnage1.y > longueur_fenetre + 100:
-            personnage1, vitesse_y, temps_depart = respawn.respawn(personnage1, vitesse_y, temps_depart)
-            timeur_mort = pygame.time.get_ticks()
-            mort = True
+            # respawn si tombe dans le vide
+            if personnage1.y > longueur_fenetre + 100:
+                personnage1, vitesse_y, temps_depart = respawn.respawn(personnage1, vitesse_y, temps_depart)
+                timeur_mort = pygame.time.get_ticks()
+                mort = True
 
         # position de la camera
         camera_x = personnage1.centerx - largeur_fenetre // 2
@@ -297,12 +340,19 @@ while ouvert :
         background.insertion_fond(fenetre, fond)  # on met le fond
         world.draw(fenetre, camera_x)
 
+
+        # couleur du personnage 
         if type_perso == 1:
             pygame.draw.rect(fenetre, vert, personnage1.move(-camera_x, 0))
         elif type_perso == 2:
             pygame.draw.rect(fenetre, rouge, personnage1.move(-camera_x, 0))
-        else:
+        else :
             pygame.draw.rect(fenetre, bleu, personnage1.move(-camera_x, 0))
+
+        # blanc si admin
+        if mode_admin:
+            pygame.draw.rect(fenetre, blanc, personnage1.move(-camera_x, 0))
+        
 
         #timer
         fenetre.blit(texte, (largeur_fenetre // 2 - 90, 20))
