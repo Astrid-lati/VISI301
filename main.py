@@ -6,6 +6,7 @@ import fct_dash
 import niveau
 import respawn
 import bouton
+import bloc_mobile
 
 pygame.init()
 pygame.joystick.init()
@@ -87,6 +88,8 @@ exit_button = bouton.Bouton(500, 250, img_exit)
 world = niveau.Niveau('niveau1.txt')
 
 liste_bloc = world.list_rect()
+blocs_mobiles = world.list_blocs_mobiles()
+liste_collision = liste_bloc + [b.rect for b in blocs_mobiles]
 largeur_niveau = world.largeur()
 largeur_fenetre = 800
 longueur_fenetre = 600
@@ -119,7 +122,7 @@ while ouvert :
                 vitesse_x, vitesse_y, dash_restant, direction_dash = fct_dash.mise_a_jour_dash(direction_dash, dash_restant, vitesse_dash, vitesse_max)
 
             # vrai si un bloc se trouve juste sous les pieds du personnage
-            au_sol = fct_collisions.colision_dessus(liste_bloc, personnage1.move(0, 1), 0) != None
+            au_sol = fct_collisions.colision_dessus(liste_collision, personnage1.move(0, 1), 0) != None
 
             #activation du saut
             if event.button == 4 and nb_saut > 0 and (au_sol or nb_saut_perso > 1):
@@ -145,6 +148,8 @@ while ouvert :
             #respawn
             if event.button == 8:
                 personnage1, vitesse_y, temps_depart = respawn.respawn(personnage1, vitesse_y, temps_depart)
+                for bloc_m in blocs_mobiles:
+                    bloc_m.reinitialiser()
 
             if event.button == 0:
                 bouton0 = 1
@@ -156,7 +161,7 @@ while ouvert :
                 main_menu = not main_menu
 
         if event.type == pygame.KEYDOWN and event.key in (pygame.K_SPACE, pygame.K_UP)and not mode_admin:
-            au_sol = fct_collisions.colision_dessus(liste_bloc, personnage1.move(0, 1), 0) != None
+            au_sol = fct_collisions.colision_dessus(liste_collision, personnage1.move(0, 1), 0) != None
             if nb_saut > 0 and (au_sol or nb_saut_perso > 1):
                 vitesse_y = saut
                 nb_saut -= 1
@@ -250,12 +255,12 @@ while ouvert :
             personnage1.x += vitesse_x
 
             # on aplique les colision en x
-            bloc = fct_collisions.colision_droite(liste_bloc, personnage1, vitesse_x)
+            bloc = fct_collisions.colision_droite(liste_collision, personnage1, vitesse_x)
             if bloc != None:
                 vitesse_x = 0
                 personnage1.left = bloc.right
 
-            bloc = fct_collisions.colision_gauche(liste_bloc, personnage1, vitesse_x)
+            bloc = fct_collisions.colision_gauche(liste_collision, personnage1, vitesse_x)
             if bloc != None:
                 vitesse_x = 0
                 personnage1.right = bloc.left
@@ -269,27 +274,35 @@ while ouvert :
             personnage1.y += vitesse_y
 
             # on aplique les colision en y
-            bloc = fct_collisions.colision_dessus(liste_bloc, personnage1, vitesse_y)
+            bloc = fct_collisions.colision_dessus(liste_collision, personnage1, vitesse_y)
             if bloc != None:
                 vitesse_y = 0
                 personnage1.bottom = bloc.top
                 nb_saut = nb_saut_perso
                 nb_dash = nb_dash_perso
 
-            bloc = fct_collisions.colision_dessous(liste_bloc, personnage1, vitesse_y)
+            bloc = fct_collisions.colision_dessous(liste_collision, personnage1, vitesse_y)
             if bloc != None:
                 vitesse_y = 0
                 personnage1.top = bloc.bottom
 
+            for bloc_m in blocs_mobiles:
+                obstacles = liste_bloc + [b.rect for b in blocs_mobiles if b is not bloc_m] + [personnage1]
+                bloc_m.mise_a_jour(obstacles, gravite)
+
             # respawn
             if touches[pygame.K_j]:
                 personnage1, vitesse_y, temps_depart = respawn.respawn(personnage1, vitesse_y, temps_depart)
+                for bloc_m in blocs_mobiles:
+                    bloc_m.reinitialiser()
 
             # respawn si tombe dans le vide
             if personnage1.y > longueur_fenetre + 100:
                 personnage1, vitesse_y, temps_depart = respawn.respawn(personnage1, vitesse_y, temps_depart)
                 timeur_mort = pygame.time.get_ticks()
                 mort = True
+                for bloc_m in blocs_mobiles:
+                    bloc_m.reinitialiser()
 
         # position de la camera
         camera_x = personnage1.centerx - largeur_fenetre // 2
@@ -304,6 +317,9 @@ while ouvert :
 
         background.insertion_fond(fenetre, fond)  # on met le fond
         world.draw(fenetre, camera_x)
+
+        for bloc_m in blocs_mobiles:
+            bloc_m.draw(fenetre, camera_x)
 
 
         # couleur du personnage 
