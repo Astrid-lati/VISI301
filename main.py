@@ -5,6 +5,7 @@ import background
 import fct_dash
 import niveau
 import respawn
+import bouton
 
 pygame.init()
 pygame.joystick.init()
@@ -69,7 +70,7 @@ mort = False
 
 # caracterirtique mode admin
 mode_admin = False
-vitesse_admin = 10
+vitesse_admin = 20
 
 
 fond = background.creation_fond('samples/Background.png')
@@ -77,47 +78,11 @@ fond_acceuil = background.creation_fond('samples/Background2.png')
 
 main_menu = True
 
-class Button():
-    def __init__(self, x, y , image):
-        self.image = image
-        self.rect = self.image.get_rect()
-        self.rect.x = x
-        self.rect.y = y
-        self.clicked = False
-
-    def draw(self):
-        action = False
-
-        pos = pygame.mouse.get_pos()
-
-        if self.rect.collidepoint(pos):
-            if pygame.mouse.get_pressed()[0] == 1 and self.clicked == False:
-                action = True
-                self.clicked = True
-
-        if pygame.mouse.get_pressed()[0] == 0:
-            self.clicked = False
-
-        fenetre.blit(self.image, self.rect)
-        return action
-
-    def draw_manette(self, manette_bouton):
-        action = False
-        if manette_bouton == 1 and self.clicked == False:
-            action = True
-            self.clicked = True
-
-        if manette_bouton == 0:
-            self.clicked = False
-
-        fenetre.blit(self.image, self.rect)
-
-        return action
 
 img_start = background.load_image('samples/bouton_start2.png', 72, 72)
-start_button = Button(200,250, img_start)
+start_button = bouton.Bouton(200,250, img_start)
 img_exit = background.load_image('samples/bouton_exit2.png', 72, 72)
-exit_button = Button(500, 250, img_exit)
+exit_button = bouton.Bouton(500, 250, img_exit)
 
 world = niveau.Niveau('niveau1.txt')
 
@@ -228,10 +193,10 @@ while ouvert :
     if main_menu:
 
         background.insertion_fond(fenetre, fond_acceuil)
-        if start_button.draw() or start_button.draw_manette(bouton0):
+        if start_button.draw(pygame, fenetre) or start_button.draw_manette(bouton0, fenetre):
             main_menu = False
             temps_depart = pygame.time.get_ticks()
-        if exit_button.draw() or exit_button.draw_manette(bouton1):
+        if exit_button.draw(pygame, fenetre) or exit_button.draw_manette(bouton1, fenetre):
             ouvert = False
     else:
 
