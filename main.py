@@ -46,6 +46,10 @@ direction_dash = 0       # 1 = droite, -1 = gauche, 0 = pas de dash
 nb_dash_perso = 0
 nb_dash = nb_dash_perso
 
+bloc_tenu = None         # le bloc que le perso bleu tient en ce moment
+cote = 0                 # 1 = bloc à droite du joueur, -1 = à gauche
+vitesse_pousse = 4       # vitesse max quand on tient un bloc
+
 
 gravite = 0.75
 vitesse_max = 10
@@ -106,6 +110,7 @@ while ouvert :
     touches = pygame.key.get_pressed()
     gauche = touches[pygame.K_LEFT] or touches[pygame.K_q]
     droite = touches[pygame.K_RIGHT] or touches[pygame.K_d]
+    prise = touches[pygame.K_LSHIFT] or (joy is not None and joy.get_button(6))
 
     #boulce pour la fermetuer de la page
     for event in pygame.event.get():
@@ -191,6 +196,7 @@ while ouvert :
             vitesse_x = 0
             vitesse_y = 0
             direction_dash = 0      # annule un dash en cours
+            bloc_tenu = None
 
     # creation des image a afficher 
     fenetre.fill(noir)
@@ -251,8 +257,32 @@ while ouvert :
                     else:
                         vitesse_x = min(vitesse_x + frottement, 0)
 
+            # si le perso bleu est en train de tenir un bloc, on le déplace avec lui
+            if type_perso == 3 and prise:
+                if bloc_tenu is None:
+                    for bloc_m in blocs_mobiles:
+                        c = bloc_m.cote_du_joueur(personnage1)
+                        if bloc_tenu is None and c != 0:
+                            bloc_tenu = bloc_m
+                            cote = c
+            else:
+                bloc_tenu = None
+
             # déplacement horizontal
-            personnage1.x += vitesse_x
+            if bloc_tenu is not None:
+                # on tient un bloc : plus lent, et le bloc bouge en premier
+                vitesse_x = max(-vitesse_pousse, min(vitesse_x, vitesse_pousse))
+
+                obstacles_bloc = list(liste_bloc)
+                for autre in blocs_mobiles:
+                    if autre is not bloc_tenu:
+                        obstacles_bloc.append(autre.rect)
+
+                deplacement = bloc_tenu.deplacer_x(vitesse_x, obstacles_bloc)
+                vitesse_x = deplacement          # si le bloc est bloqué, le joueur aussi
+                personnage1.x += deplacement
+            else:
+                personnage1.x += vitesse_x
 
             # on aplique les colision en x
             bloc = fct_collisions.colision_droite(liste_collision, personnage1, vitesse_x)
@@ -290,15 +320,20 @@ while ouvert :
                 obstacles = liste_bloc + [b.rect for b in blocs_mobiles if b is not bloc_m] + [personnage1]
                 bloc_m.mise_a_jour(obstacles, gravite)
 
+            # si le bloc tombe (bord de plateforme) ou si le joueur saute trop haut, on le lâche
+            if bloc_tenu is not None:
+                if bloc_tenu.rect.top >= personnage1.bottom or bloc_tenu.rect.bottom <= personnage1.top:
+                    bloc_tenu = None
+
             # respawn
             if touches[pygame.K_j]:
-                personnage1, vitesse_y, temps_depart = respawn.respawn(personnage1, vitesse_y, temps_depart)
+                personnage1, vitesse_y, temps_depart, bloc_tenu = respawn.respawn(personnage1, vitesse_y, temps_depart, bloc_tenu)
                 for bloc_m in blocs_mobiles:
                     bloc_m.reinitialiser()
 
             # respawn si tombe dans le vide
             if personnage1.y > longueur_fenetre + 100:
-                personnage1, vitesse_y, temps_depart = respawn.respawn(personnage1, vitesse_y, temps_depart)
+                personnage1, vitesse_y, temps_depart, bloc_tenu = respawn.respawn(personnage1, vitesse_y, temps_depart, bloc_tenu)
                 timeur_mort = pygame.time.get_ticks()
                 mort = True
                 for bloc_m in blocs_mobiles:
