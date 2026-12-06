@@ -254,7 +254,10 @@ while ouvert :
             personnage1.right = bloc.left
 
         # calcule de la vitesse de chute 
-        vitesse_y += gravite
+        if direction_dash != 0:
+            vitesse_y = 0              # pas de chute pendant le dash
+        else:
+            vitesse_y += gravite
         # déplacement vertical
         personnage1.y += vitesse_y
 
