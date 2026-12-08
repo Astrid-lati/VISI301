@@ -7,6 +7,7 @@ import niveau
 import respawn
 import bouton
 import bloc_mobile
+import gestion_niveau
 
 pygame.init()
 pygame.joystick.init()
@@ -34,7 +35,7 @@ vitesse_y = 0
 vitesse_x = 0
 
 
-saut = -10
+saut = -11
 nb_saut_perso = 2        # nombre de saut qu'as un personnage
 nb_saut = nb_saut_perso  # nombre de saut restant au personnage
 
@@ -80,6 +81,7 @@ vitesse_admin = 20
 
 fond = background.creation_fond('samples/Background.png')
 fond_acceuil = background.creation_fond('samples/Background2.png')
+fond_fin = background.creation_fond('samples/Background2.png')
 
 main_menu = True
 
@@ -88,8 +90,24 @@ img_start = background.load_image('samples/bouton_start2.png', 72, 72)
 start_button = bouton.Bouton(200,250, img_start)
 img_exit = background.load_image('samples/bouton_exit2.png', 72, 72)
 exit_button = bouton.Bouton(500, 250, img_exit)
+img_refaire = background.load_image('samples/bouton_refaire.png', 72, 72)
+refaire_button = bouton.Bouton(250, 300, img_refaire)
+img_suivant = background.load_image('samples/bouton_suivant.png', 72, 72)
+suivant_button = bouton.Bouton(478, 300, img_suivant)
 
-world = niveau.Niveau('niveau1.txt')
+
+
+
+niveaux = ['niveau1.txt','niveau2.txt']
+niveau_actuel = 0
+fin_niveau = False
+temps_final = 0
+
+largeur_fenetre = 800
+longueur_fenetre = 600
+
+world, liste_bloc, blocs_mobiles, liste_collision, largeur_niveau, arrivee = gestion_niveau.charger_niveau(niveaux[niveau_actuel])
+
 
 liste_bloc = world.list_rect()
 blocs_mobiles = world.list_blocs_mobiles()
@@ -152,7 +170,7 @@ while ouvert :
 
             #respawn
             if event.button == 8:
-                personnage1, vitesse_y, temps_depart = respawn.respawn(personnage1, vitesse_y, temps_depart)
+                personnage1, vitesse_y, temps_depart, bloc_tenu = respawn.respawn(personnage1, vitesse_y, temps_depart, bloc_tenu)
                 for bloc_m in blocs_mobiles:
                     bloc_m.reinitialiser()
 
@@ -235,7 +253,7 @@ while ouvert :
             personnage1.x = max(0, min(personnage1.x, largeur_niveau - personnage1.width))
             personnage1.y = max(-200, min(personnage1.y, longueur_fenetre))
 
-        else:
+        elif not fin_niveau:
 
             # calcul de la vitesse horizontale si l'on presse une touche de deplacement 
             if direction_dash != 0:
@@ -346,12 +364,20 @@ while ouvert :
                 for bloc_m in blocs_mobiles:
                     bloc_m.reinitialiser()
 
+            if personnage1.collidelist(arrivee) != -1:
+                fin_niveau = True
+                temps_final = pygame.time.get_ticks() - temps_depart
+
         # position de la camera
         camera_x = personnage1.centerx - largeur_fenetre // 2
         camera_x = max(0, min(camera_x, largeur_niveau - largeur_fenetre))
 
         # calcul timer
-        miliseconde = pygame.time.get_ticks() - temps_depart
+        if fin_niveau:
+            miliseconde = temps_final
+        else:
+            miliseconde = pygame.time.get_ticks() - temps_depart
+
         minutes = miliseconde // 60000
         secondes = (miliseconde // 1000) % 60
         centieme_de_seconde = (miliseconde // 10) % 100
@@ -385,6 +411,19 @@ while ouvert :
             fenetre.blit(texte_mort, (largeur_fenetre // 2 - 100, longueur_fenetre // 2 - 100))
             if pygame.time.get_ticks() - timeur_mort > 3000:
                 mort = False
+
+        if fin_niveau:
+            if fin_niveau:
+                action = gestion_niveau.ecran_fin(pygame, fenetre, fond_fin, texte, refaire_button, suivant_button,bouton0, bouton1, niveau_actuel + 1 < len(niveaux),largeur_fenetre)
+            
+            if action == "suivant":
+                niveau_actuel += 1
+                world, liste_bloc, blocs_mobiles, liste_collision, largeur_niveau, arrivee = gestion_niveau.charger_niveau(niveaux[niveau_actuel])
+
+            if action is not None:
+                personnage1, vitesse_x, vitesse_y, temps_depart, bloc_tenu, direction_dash, nb_saut, nb_dash = gestion_niveau.recommencer(
+                    personnage1, vitesse_y, temps_depart, bloc_tenu, world, nb_saut_perso, nb_dash_perso)
+                fin_niveau = False
 
     # affichage du resultat
     pygame.display.flip()

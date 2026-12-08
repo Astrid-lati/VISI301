@@ -2,12 +2,11 @@ import pygame
 import fct_collisions
 
 class BlocMobile:
-    def __init__(self, x, y, largeur=40, hauteur=40, image=None, couleur=(150, 100, 50)):
-        self.rect = pygame.Rect(x, y, largeur, hauteur)
+    def __init__(self, image, rect):
+        self.rect = rect
         self.vitesse_y = 0
-        self.depart = (x, y)
+        self.depart = rect.topleft
         self.image = image
-        self.couleur = couleur
 
     def mise_a_jour(self, obstacles, gravite):
         """fait tomber le bloc et le pose sur le premier obstacle touché"""
@@ -25,11 +24,9 @@ class BlocMobile:
         self.vitesse_y = 0
 
     def draw(self, fenetre, camera_x):
-        if self.image is not None:
-            fenetre.blit(self.image, self.rect.move(-camera_x, 0))
-        else:
-            pygame.draw.rect(fenetre, self.couleur, self.rect.move(-camera_x, 0))
+        fenetre.blit(self.image, self.rect.move(-camera_x, 0))
 
+        
     def deplacer_x(self, dx, obstacles):
         """déplace le bloc horizontalement, s'arrête contre le premier obstacle
         et renvoie le déplacement réellement effectué"""
