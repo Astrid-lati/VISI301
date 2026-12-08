@@ -295,6 +295,13 @@ while ouvert :
                 vitesse_x = 0
                 personnage1.right = bloc.left
 
+            # si un mur a arrêté le joueur en route, on recolle le bloc contre lui
+            if bloc_tenu is not None:
+                if cote == 1:
+                    bloc_tenu.rect.left = personnage1.right
+                else:
+                    bloc_tenu.rect.right = personnage1.left
+
             # calcule de la vitesse de chute 
             if direction_dash != 0:
                 vitesse_y = 0              # pas de chute pendant le dash
