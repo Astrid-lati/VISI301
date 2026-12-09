@@ -4,6 +4,7 @@ import fct_collisions
 import background
 import fct_dash
 import niveau
+import nombre_etoile
 import respawn
 import bouton
 import bloc_mobile
@@ -53,7 +54,7 @@ vitesse_pousse = 4       # vitesse max quand on tient un bloc
 
 
 gravite = 0.75
-vitesse_max = 10
+vitesse_max = 6
 velocite = 2             # accélération
 frottement = 2           # freinage quand on relâche
 
@@ -99,6 +100,7 @@ suivant_button = bouton.Bouton(478, 300, img_suivant)
 
 
 niveaux = ['niveau1.txt','niveau2.txt']
+tuple_tmp_etoile = [((60)*1000, (45)*1000, (10)*1000), ((60)*1000, (45)*1000, (30)*1000)]  # temps pour obtenir 1, 2 ou 3 étoiles
 niveau_actuel = 0
 fin_niveau = False
 temps_final = 0
@@ -155,18 +157,18 @@ while ouvert :
             #perso vert
             if event.button == 5:
                 type_perso = 1
-                nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
+                nb_saut_perso, nb_dash_perso, saut, vitesse_max = changer_perso(type_perso)
 
             #perso rouge
             if event.button == 2:
                 type_perso = 2
-                nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
+                nb_saut_perso, nb_dash_perso, saut, vitesse_max = changer_perso( type_perso)
                 nb_dash = 1
 
             #perso bleu
             if event.button == 3:
                 type_perso = 3
-                nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
+                nb_saut_perso, nb_dash_perso, saut, vitesse_max = changer_perso( type_perso)
 
             #respawn
             if event.button == 8:
@@ -197,16 +199,16 @@ while ouvert :
             # perso vert
             if event.key == pygame.K_f:
                 type_perso = 1
-                nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
+                nb_saut_perso, nb_dash_perso, saut, vitesse_max = changer_perso(type_perso)
             # perso rouge
             elif event.key == pygame.K_g:
                 type_perso = 2
-                nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
+                nb_saut_perso, nb_dash_perso, saut, vitesse_max = changer_perso(type_perso)
                 nb_dash = 1
             # perso bleu
             elif  event.key == pygame.K_h:
                 type_perso = 3
-                nb_saut_perso, nb_dash_perso, saut = changer_perso(personnage1, type_perso)
+                nb_saut_perso, nb_dash_perso, saut, vitesse_max = changer_perso(type_perso)
 
         # activation du mode admin
         if event.type == pygame.KEYDOWN and event.key == pygame.K_k:
@@ -415,6 +417,8 @@ while ouvert :
         if fin_niveau:
             if fin_niveau:
                 action = gestion_niveau.ecran_fin(pygame, fenetre, fond_fin, texte, refaire_button, suivant_button,bouton0, bouton1, niveau_actuel + 1 < len(niveaux),largeur_fenetre)
+                nb_etoiles = nombre_etoile.nombre_etoiles(tuple_tmp_etoile[niveau_actuel], temps_final)
+                nombre_etoile.affiche_nb_etoiles(fenetre, nb_etoiles, background.load_image('samples/etoile.png', 75,75), background.load_image('samples/etoile_vide.png', 75, 75), largeur_fenetre)
             
             if action == "suivant":
                 niveau_actuel += 1
