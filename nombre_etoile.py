@@ -26,6 +26,7 @@ def affiche_nb_etoiles(fenetre, nb_etoiles, image_etoile,image_etoile_vide, larg
         fenetre (pygame.Surface): La surface de la fenêtre du jeu.
         nb_etoiles (int): Le nombre d'étoiles obtenues par le joueur (0 à 3).
         image_etoile (pygame.Surface): L'image représentant une étoile.
+        image_etoile_vide (pygame.Surface): L'image représentant une étoile vide.
         largeur_fenetre (int): La largeur de la fenêtre du jeu.
     """
 
