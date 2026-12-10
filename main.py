@@ -1,5 +1,5 @@
 import pygame 
-from changement_perso import changer_perso
+import changement_perso
 import fct_collisions
 import background
 import fct_dash
@@ -72,6 +72,11 @@ miliseconde = 0
 minutes = 0
 secondes = 0
 centieme_de_seconde = 0
+
+fin_cooldown = {1: 0, 2: 0, 3: 0}
+COULDAWN = 2  # secondes de couldawn entre deux changements de perso
+touches_perso = {pygame.K_f: 1, pygame.K_g: 2, pygame.K_h: 3}
+boutons_perso = {5: 1, 2: 2, 3: 3}
 
 mort = False
 
@@ -155,20 +160,14 @@ while ouvert :
                 nb_saut -= 1
 
             #perso vert
-            if event.button == 5:
-                type_perso = 1
-                nb_saut_perso, nb_dash_perso, saut, vitesse_max = changer_perso(type_perso)
-
-            #perso rouge
-            if event.button == 2:
-                type_perso = 2
-                nb_saut_perso, nb_dash_perso, saut, vitesse_max = changer_perso( type_perso)
-                nb_dash = 1
-
-            #perso bleu
-            if event.button == 3:
-                type_perso = 3
-                nb_saut_perso, nb_dash_perso, saut, vitesse_max = changer_perso( type_perso)
+            if not mode_admin and event.key in boutons_perso:
+                        nouveau = changement_perso.couldawn(boutons_perso[event.key], type_perso,
+                                                            pygame.time.get_ticks(), fin_cooldown, COULDAWN)
+                        if nouveau != type_perso:
+                            type_perso = nouveau
+                            nb_saut_perso, nb_dash_perso, saut, vitesse_max = changement_perso.changer_perso(type_perso)
+                            if type_perso == 2:
+                                nb_dash = 1
 
             #respawn
             if event.button == 8:
@@ -203,20 +202,14 @@ while ouvert :
         nb_dash, direction_dash, dash_restant = fct_dash.activation_dash(event, droite, gauche, nb_dash, direction_dash, dash_restant, duree_dash)
 
         # on enclanche le saut si l'espace ou la fleche du haut est apuier et si il reste des saut
-        if event.type == pygame.KEYDOWN and not mode_admin:
-            # perso vert
-            if event.key == pygame.K_f:
-                type_perso = 1
-                nb_saut_perso, nb_dash_perso, saut, vitesse_max = changer_perso(type_perso)
-            # perso rouge
-            elif event.key == pygame.K_g:
-                type_perso = 2
-                nb_saut_perso, nb_dash_perso, saut, vitesse_max = changer_perso(type_perso)
-                nb_dash = 1
-            # perso bleu
-            elif  event.key == pygame.K_h:
-                type_perso = 3
-                nb_saut_perso, nb_dash_perso, saut, vitesse_max = changer_perso(type_perso)
+        if event.type == pygame.KEYDOWN and not mode_admin and event.key in touches_perso:
+            nouveau = changement_perso.couldawn(touches_perso[event.key], type_perso,
+                                                pygame.time.get_ticks(), fin_cooldown, COULDAWN)
+            if nouveau != type_perso:
+                type_perso = nouveau
+                nb_saut_perso, nb_dash_perso, saut, vitesse_max = changement_perso.changer_perso(type_perso)
+                if type_perso == 2:
+                    nb_dash = 1
 
         # activation du mode admin
         if event.type == pygame.KEYDOWN and event.key == pygame.K_k:
