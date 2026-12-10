@@ -145,7 +145,7 @@ while ouvert :
             #activation du dash 
             if event.button == 6 and direction_dash !=0:
                 vitesse_x, vitesse_y, dash_restant, direction_dash = fct_dash.mise_a_jour_dash(direction_dash, dash_restant, vitesse_dash, vitesse_max)
-
+                 
             # vrai si un bloc se trouve juste sous les pieds du personnage
             au_sol = fct_collisions.colision_dessus(liste_collision, personnage1.move(0, 1), 0) != None
 
@@ -184,6 +184,14 @@ while ouvert :
 
             if event.button == 7:
                 main_menu = not main_menu
+
+            if event.button == 9:
+                mode_admin = not mode_admin
+                vitesse_x = 0
+                vitesse_y = 0
+                direction_dash = 0      # annule un dash en cours
+                bloc_tenu = None
+
 
         if event.type == pygame.KEYDOWN and event.key in (pygame.K_SPACE, pygame.K_UP)and not mode_admin:
             au_sol = fct_collisions.colision_dessus(liste_collision, personnage1.move(0, 1), 0) != None
