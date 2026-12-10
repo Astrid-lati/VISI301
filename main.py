@@ -37,7 +37,7 @@ vitesse_x = 0
 
 pos_y = personnage1.y
 
-saut = -11
+saut = -12
 nb_saut_perso = 2        # nombre de saut qu'as un personnage
 nb_saut = nb_saut_perso  # nombre de saut restant au personnage
 
