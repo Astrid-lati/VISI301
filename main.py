@@ -37,7 +37,7 @@ vitesse_x = 0
 
 
 saut = -11
-nb_saut_perso = 2        # nombre de saut qu'as un personnage
+nb_saut_perso = 2        # nombre de saut qu'a un personnage
 nb_saut = nb_saut_perso  # nombre de saut restant au personnage
 
 
@@ -65,7 +65,7 @@ noir = (0,0,0)
 rouge = (255,0,0)
 bleu = (0,0,255)
 blanc = (255,255,255)
-marron = (100,100,100)  # n'as rien d'un marron
+marron = (100,100,100)  # n'a rien d'un marron
 
 
 miliseconde = 0
@@ -74,13 +74,13 @@ secondes = 0
 centieme_de_seconde = 0
 
 fin_cooldown = {1: 0, 2: 0, 3: 0}
-COULDAWN = 2  # secondes de couldawn entre deux changements de perso
+COULDAWN = 2  # secondes de couldown entre deux changements de perso
 touches_perso = {pygame.K_f: 1, pygame.K_g: 2, pygame.K_h: 3}
 boutons_perso = {5: 1, 2: 2, 3: 3}
 
 mort = False
 
-# caracterirtique mode admin
+# caracteristique mode admin
 mode_admin = False
 vitesse_admin = 20
 
@@ -92,23 +92,25 @@ fond_fin = background.creation_fond('samples/Background2.png')
 main_menu = True
 
 
-img_start = background.load_image('samples/bouton_start2.png', 72, 72)
+img_start = background.load_image('samples/bouton_start.png', 72, 72)
 start_button = bouton.Bouton(200,250, img_start)
-img_exit = background.load_image('samples/bouton_exit2.png', 72, 72)
+img_exit = background.load_image('samples/bouton_exit.png', 72, 72)
 exit_button = bouton.Bouton(500, 250, img_exit)
 img_refaire = background.load_image('samples/bouton_refaire.png', 72, 72)
 refaire_button = bouton.Bouton(250, 300, img_refaire)
 img_suivant = background.load_image('samples/bouton_suivant.png', 72, 72)
 suivant_button = bouton.Bouton(478, 300, img_suivant)
 
+img_perso_vert = background.load_image('samples/Personnages/32x32_Mage_green_static.png', 30, 30)
+img_perso_rouge = background.load_image('samples/Personnages/32x32_Mage_red_static.png', 30, 30)
+img_perso_bleu = background.load_image('samples/Personnages/32x32_Mage_blue_static.png', 30, 30)
 
 
-
-niveaux = ['niveau1.txt','niveau2.txt']
+niveaux = ['niveau3.txt','niveau2.txt']
 tuple_tmp_etoile = [((60)*1000, (45)*1000, (10)*1000), ((60)*1000, (45)*1000, (30)*1000)]  # temps pour obtenir 1, 2 ou 3 étoiles
 niveau_actuel = 0
 fin_niveau = False
-temps_final = 0
+temps_final = 0 
 
 largeur_fenetre = 800
 longueur_fenetre = 600
@@ -137,7 +139,7 @@ while ouvert :
     droite = touches[pygame.K_RIGHT] or touches[pygame.K_d]
     prise = touches[pygame.K_LSHIFT] or (joy is not None and joy.get_button(6))
 
-    #boulce pour la fermetuer de la page
+    #boucle pour la fermeture de la page
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             ouvert = False
@@ -201,7 +203,7 @@ while ouvert :
         #Activation du dash vers la droite
         nb_dash, direction_dash, dash_restant = fct_dash.activation_dash(event, droite, gauche, nb_dash, direction_dash, dash_restant, duree_dash)
 
-        # on enclanche le saut si l'espace ou la fleche du haut est apuier et si il reste des saut
+        # on enclenche le saut si l'espace ou la fleche du haut est appuyée et s'il reste des sauts
         if event.type == pygame.KEYDOWN and not mode_admin and event.key in touches_perso:
             nouveau = changement_perso.couldawn(touches_perso[event.key], type_perso,
                                                 pygame.time.get_ticks(), fin_cooldown, COULDAWN)
@@ -219,7 +221,7 @@ while ouvert :
             direction_dash = 0      # annule un dash en cours
             bloc_tenu = None
 
-    # creation des image a afficher 
+    # création des images à afficher 
     fenetre.fill(noir)
 
     if main_menu:
@@ -258,7 +260,7 @@ while ouvert :
 
         elif not fin_niveau:
 
-            # calcul de la vitesse horizontale si l'on presse une touche de deplacement 
+            # calcul de la vitesse horizontale si l'on presse une touche de déplacement 
             if direction_dash != 0:
                 vitesse_x, vitesse_y, dash_restant, direction_dash = fct_dash.mise_a_jour_dash(direction_dash, dash_restant, vitesse_dash, vitesse_max)
             else:
@@ -305,7 +307,7 @@ while ouvert :
             else:
                 personnage1.x += vitesse_x
 
-            # on aplique les colision en x
+            # on applique les colision en x
             bloc = fct_collisions.colision_droite(liste_collision, personnage1, vitesse_x)
             if bloc != None:
                 vitesse_x = 0
@@ -323,7 +325,7 @@ while ouvert :
                 else:
                     bloc_tenu.rect.right = personnage1.left
 
-            # calcule de la vitesse de chute 
+            # calcul de la vitesse de chute 
             if direction_dash != 0:
                 vitesse_y = 0              # pas de chute pendant le dash
             else:
@@ -331,7 +333,7 @@ while ouvert :
             # déplacement vertical
             personnage1.y += vitesse_y
 
-            # on aplique les colision en y
+            # on applique les colision en y
             bloc = fct_collisions.colision_dessus(liste_collision, personnage1, vitesse_y)
             if bloc != None:
                 vitesse_y = 0
@@ -392,18 +394,19 @@ while ouvert :
         for bloc_m in blocs_mobiles:
             bloc_m.draw(fenetre, camera_x)
 
+        rect_affichage =  personnage1.move(-camera_x, 0)
 
         # couleur du personnage 
         if type_perso == 1:
-            pygame.draw.rect(fenetre, vert, personnage1.move(-camera_x, 0))
+           fenetre.blit(img_perso_vert, img_perso_vert.get_rect(center=rect_affichage.center))
         elif type_perso == 2:
-            pygame.draw.rect(fenetre, rouge, personnage1.move(-camera_x, 0))
+            fenetre.blit(img_perso_rouge, img_perso_rouge.get_rect(center=rect_affichage.center))
         else :
-            pygame.draw.rect(fenetre, bleu, personnage1.move(-camera_x, 0))
+            fenetre.blit(img_perso_bleu, img_perso_bleu.get_rect(center=rect_affichage.center))
 
         # blanc si admin
         if mode_admin:
-            pygame.draw.rect(fenetre, blanc, personnage1.move(-camera_x, 0))
+            pygame.draw.rect(fenetre, blanc, rect_affichage)
         
 
         #timer
