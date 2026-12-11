@@ -109,8 +109,8 @@ img_perso_rouge = background.load_image('samples/Personnages/32x32_Mage_red_stat
 img_perso_bleu = background.load_image('samples/Personnages/32x32_Mage_blue_static.png', 30, 30)
 
 
-niveaux = ['niveau3.txt','niveau2.txt']
-tuple_tmp_etoile = [((60)*1000, (45)*1000, (10)*1000), ((60)*1000, (45)*1000, (30)*1000)]  # temps pour obtenir 1, 2 ou 3 étoiles
+niveaux = ['niveau1.txt','niveau3.txt','niveau2.txt']
+tuple_tmp_etoile = [((60)*1000, (45)*1000, (10)*1000), ((60)*1000, (45)*1000, (30)*1000), ((60)*1000, (45)*1000, (10)*1000)]  # temps pour obtenir 1, 2 ou 3 étoiles
 niveau_actuel = 0
 fin_niveau = False
 temps_final = 0 
