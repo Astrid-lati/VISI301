@@ -402,6 +402,9 @@ while ouvert :
         # blanc si admin
         if mode_admin:
             pygame.draw.rect(fenetre, blanc, personnage1.move(-camera_x, 0))
+        else:
+            changement_perso.afficher_couldawn(fenetre, largeur_fenetre, longueur_fenetre)
+            changement_perso.afficher_lettre(fenetre, police, largeur_fenetre, longueur_fenetre)
         
 
         #timer
