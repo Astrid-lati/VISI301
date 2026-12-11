@@ -109,13 +109,8 @@ img_perso_rouge = background.load_image('samples/Personnages/32x32_Mage_red_stat
 img_perso_bleu = background.load_image('samples/Personnages/32x32_Mage_blue_static.png', 30, 30)
 
 
-<<<<<<< HEAD
-niveaux = ['niveau3.txt','niveau2.txt']
-tuple_tmp_etoile = [((60)*1000, (45)*1000, (30)*1000), ((60)*1000, (45)*1000, (30)*1000)]  # temps pour obtenir 1, 2 ou 3 étoiles
-=======
 niveaux = ['niveau1.txt','niveau3.txt','niveau2.txt']
 tuple_tmp_etoile = [((60)*1000, (45)*1000, (10)*1000), ((60)*1000, (45)*1000, (30)*1000), ((60)*1000, (45)*1000, (10)*1000)]  # temps pour obtenir 1, 2 ou 3 étoiles
->>>>>>> 81dacb9fbf370440747141893fd8b5863b92221e
 niveau_actuel = 0
 fin_niveau = False
 temps_final = 0 
@@ -170,8 +165,8 @@ while ouvert :
                 nb_saut -= 1
 
             #perso vert
-            if not mode_admin and event.key in boutons_perso:
-                        nouveau = changement_perso.couldawn(boutons_perso[event.key], type_perso,
+            if not mode_admin and event.bouton in boutons_perso:
+                        nouveau = changement_perso.couldawn(boutons_perso[event.bouton], type_perso,
                                                             pygame.time.get_ticks(), fin_cooldown, COULDAWN)
                         if nouveau != type_perso:
                             type_perso = nouveau
