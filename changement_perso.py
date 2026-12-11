@@ -4,13 +4,13 @@ def changer_perso(type_perso):
     if type_perso == 1 :
         nb_saut_perso = 2  
         nb_dash_perso = 0 
-        saut = -11
+        saut = -12
         vitesse_max = 6
     
     elif type_perso == 2 :
         nb_saut_perso = 1
         nb_dash_perso = 1
-        saut = -13
+        saut = -11
         vitesse_max = 10
                         
     elif type_perso == 3 :
@@ -37,3 +37,26 @@ def couldawn(perso_voulu, perso_actuelle, maintenant, fin_couldawn, seconde_coul
         perso_actuelle = perso_voulu
     return perso_actuelle
 
+def afficher_couldawn(fenetre, largeur_fenetre, longueur_fenetre):
+    vert = (0, 255, 0)
+    rouge = (255, 0, 0) 
+    bleu = (0, 0, 255)
+    pygame.draw.rect(fenetre, vert, (largeur_fenetre // 2 - 84 , longueur_fenetre - 80, 35, 35))
+    pygame.draw.rect(fenetre, rouge, (largeur_fenetre // 2 -12, longueur_fenetre - 80, 35, 35))
+    pygame.draw.rect(fenetre, bleu, (largeur_fenetre // 2 + 60, longueur_fenetre - 80, 35, 35))
+    #fenetre.blit(image, (largeur_fenetre // 2 - 84, longueur_fenetre - 80))
+    #fenetre.blit(image, (largeur_fenetre // 2 -12, longueur_fenetre - 80))
+    #fenetre.blit(image, (largeur_fenetre // 2 + 60, longueur_fenetre - 80))
+
+
+
+
+def afficher_lettre(fenetre, police, largeur_fenetre, longueur_fenetre):
+    blanc = (255, 255, 255)
+    lettre_f = police.render("F", True, blanc)
+    lettre_g = police.render("G", True, blanc)
+    lettre_h = police.render("H", True, blanc)
+
+    fenetre.blit(lettre_f, (largeur_fenetre // 2 - 84 + 10, longueur_fenetre - 45))
+    fenetre.blit(lettre_g, (largeur_fenetre // 2 - 12 + 10, longueur_fenetre - 45))
+    fenetre.blit(lettre_h, (largeur_fenetre // 2 + 60 + 10, longueur_fenetre - 45))

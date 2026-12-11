@@ -35,9 +35,12 @@ type_perso = 1
 vitesse_y = 0
 vitesse_x = 0
 
+pos_y = personnage1.y
 
 saut = -11
 nb_saut_perso = 2        # nombre de saut qu'a un personnage
+saut = -12
+nb_saut_perso = 2        # nombre de saut qu'as un personnage
 nb_saut = nb_saut_perso  # nombre de saut restant au personnage
 
 
@@ -331,7 +334,12 @@ while ouvert :
             else:
                 vitesse_y += gravite
             # déplacement vertical
-            personnage1.y += vitesse_y
+            # si le rect a été déplacé ailleurs (collision, respawn, mode admin), on se recale
+            if personnage1.y != round(pos_y):
+                pos_y = personnage1.y
+
+            pos_y += vitesse_y
+            personnage1.y = round(pos_y)
 
             # on applique les colision en y
             bloc = fct_collisions.colision_dessus(liste_collision, personnage1, vitesse_y)
@@ -407,6 +415,10 @@ while ouvert :
         # blanc si admin
         if mode_admin:
             pygame.draw.rect(fenetre, blanc, rect_affichage)
+            pygame.draw.rect(fenetre, blanc, personnage1.move(-camera_x, 0))
+        else:
+            changement_perso.afficher_couldawn(fenetre, largeur_fenetre, longueur_fenetre)
+            changement_perso.afficher_lettre(fenetre, police, largeur_fenetre, longueur_fenetre)
         
 
         #timer

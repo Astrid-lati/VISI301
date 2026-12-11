@@ -7,11 +7,15 @@ class BlocMobile:
         self.vitesse_y = 0
         self.depart = rect.topleft
         self.image = image
+        self.pos_y = float(rect.y)
 
     def mise_a_jour(self, obstacles, gravite):
         """fait tomber le bloc et le pose sur le premier obstacle touché"""
         self.vitesse_y += gravite-0.25
-        self.rect.y += self.vitesse_y
+        if self.rect.y != round(self.pos_y):
+            self.pos_y = self.rect.y
+        self.pos_y += self.vitesse_y
+        self.rect.y = round(self.pos_y)
 
         bloc = fct_collisions.colision_dessus(obstacles, self.rect, self.vitesse_y)
         if bloc != None:
