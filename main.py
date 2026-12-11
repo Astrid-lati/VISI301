@@ -110,7 +110,7 @@ img_perso_bleu = background.load_image('samples/Personnages/32x32_Mage_blue_stat
 
 
 niveaux = ['niveau3.txt','niveau2.txt']
-tuple_tmp_etoile = [((60)*1000, (45)*1000, (10)*1000), ((60)*1000, (45)*1000, (30)*1000)]  # temps pour obtenir 1, 2 ou 3 étoiles
+tuple_tmp_etoile = [((60)*1000, (45)*1000, (30)*1000), ((60)*1000, (45)*1000, (30)*1000)]  # temps pour obtenir 1, 2 ou 3 étoiles
 niveau_actuel = 0
 fin_niveau = False
 temps_final = 0 
@@ -396,7 +396,7 @@ while ouvert :
         centieme_de_seconde = (miliseconde // 10) % 100
         texte = police.render("Temps : " + str(minutes) + ":" + str(secondes) + ":" + str(centieme_de_seconde), True, blanc)
 
-        background.insertion_fond(fenetre, fond)  # on met le fond
+        background.insertion_fond(fenetre, fond_acceuil)  # on met le fond
         world.draw(fenetre, camera_x)
 
         for bloc_m in blocs_mobiles:
