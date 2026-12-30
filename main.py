@@ -13,7 +13,7 @@ import gestion_niveau
 pygame.init()
 pygame.joystick.init()
 
-fenetre = pygame.display.set_mode((800,600))
+fenetre = pygame.display.set_mode((800, 600), pygame.SCALED | pygame.FULLSCREEN)
 
 police = pygame.font.SysFont(None, 36)
 temps_depart = pygame.time.get_ticks()
@@ -146,6 +146,12 @@ while ouvert :
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             ouvert = False
+
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_ESCAPE:
+                ouvert = False
+            if event.key == pygame.K_F11:
+                pygame.display.toggle_fullscreen()
 
         if event.type == pygame.JOYAXISMOTION:
             if event.axis == 0:
