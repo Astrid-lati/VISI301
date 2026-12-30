@@ -169,8 +169,8 @@ while ouvert :
             if event.button == 4 :
                 saut_possible, nb_saut = changement_perso.peut_sauter(au_sol, nb_saut, nb_saut_perso)
                 if saut_possible:
-                vitesse_y = saut
-                nb_saut -= 1
+                    vitesse_y = saut
+                    nb_saut -= 1
 
             #perso vert
             if not mode_admin and event.bouton in boutons_perso:
