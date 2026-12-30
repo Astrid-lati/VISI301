@@ -166,7 +166,9 @@ while ouvert :
             au_sol = fct_collisions.colision_dessus(liste_collision, personnage1.move(0, 1), 0) != None
 
             #activation du saut
-            if event.button == 4 and nb_saut > 0 and (au_sol or nb_saut_perso > 1):
+            if event.button == 4 :
+                saut_possible, nb_saut = changement_perso.peut_sauter(au_sol, nb_saut, nb_saut_perso)
+                if saut_possible:
                 vitesse_y = saut
                 nb_saut -= 1
 
@@ -205,7 +207,8 @@ while ouvert :
 
         if event.type == pygame.KEYDOWN and event.key in (pygame.K_SPACE, pygame.K_UP)and not mode_admin:
             au_sol = fct_collisions.colision_dessus(liste_collision, personnage1.move(0, 1), 0) != None
-            if nb_saut > 0 and (au_sol or nb_saut_perso > 1):
+            saut_possible, nb_saut = changement_perso.peut_sauter(au_sol, nb_saut, nb_saut_perso)
+            if saut_possible:
                 vitesse_y = saut
                 nb_saut -= 1
 

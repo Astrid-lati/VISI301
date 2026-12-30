@@ -60,3 +60,23 @@ def afficher_lettre(fenetre, police, largeur_fenetre, longueur_fenetre):
     fenetre.blit(lettre_f, (largeur_fenetre // 2 - 84 + 10, longueur_fenetre - 45))
     fenetre.blit(lettre_g, (largeur_fenetre // 2 - 12 + 10, longueur_fenetre - 45))
     fenetre.blit(lettre_h, (largeur_fenetre // 2 + 60 + 10, longueur_fenetre - 45))
+
+
+
+
+def peut_sauter(au_sol, nb_saut, nb_saut_perso):
+    """dit si le perso peut sauter, et met à jour le nombre de sauts restants
+    au_sol : bool, vrai si un bloc est juste sous les pieds
+    nb_saut : int, sauts restants
+    nb_saut_perso : int, sauts maximum du perso
+    sortie : (saut_possible, nb_saut)
+    """
+    if au_sol:
+        return nb_saut > 0, nb_saut
+
+    # en l'air sans avoir sauté : le saut qui part du sol est perdu
+    if nb_saut == nb_saut_perso:
+        nb_saut -= 1
+
+    # en l'air, seuls les persos à plusieurs sauts peuvent encore sauter
+    return nb_saut > 0 and nb_saut_perso > 1, nb_saut
