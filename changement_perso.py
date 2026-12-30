@@ -23,31 +23,47 @@ def changer_perso(type_perso):
 
 
 def couldawn(perso_voulu, perso_actuelle, maintenant, fin_couldawn, seconde_couldawn):
-    '''cette fonction change de perso si le perso voulu n'est pas bloqué,
-    et bloque le perso qu'on quitte
+    '''change de perso si le perso voulu n'est pas bloqué,
+    et bloque le perso qu'on quitte pendant seconde_couldawn secondes
     entree : perso_voulu (int) entre 1 et 3
              perso_actuelle (int) entre 1 et 3
              maintenant (int) temps actuel en millisecondes
              fin_couldawn (dict) {perso: heure en ms où son couldawn se termine}
              seconde_couldawn (int) durée du couldawn en secondes
-    sortie : perso_actuelle (int) le perso après la tentative de changement
+    sortie : perso_actuelle (int) le perso après tentative de changement
     '''
     if perso_voulu != perso_actuelle and maintenant > fin_couldawn[perso_voulu]:
-        fin_couldawn[perso_actuelle] = maintenant + (seconde_couldawn * 1000)
+        fin_couldawn[perso_voulu] = maintenant + (seconde_couldawn * 1000)
         perso_actuelle = perso_voulu
     return perso_actuelle
 
-def afficher_couldawn(fenetre, largeur_fenetre, longueur_fenetre):
+def afficher_couldawn(fenetre, police, largeur_fenetre, longueur_fenetre, fin_cooldown, maintenant):
     vert = (0, 255, 0)
-    rouge = (255, 0, 0) 
+    rouge = (255, 0, 0)
     bleu = (0, 0, 255)
-    pygame.draw.rect(fenetre, vert, (largeur_fenetre // 2 - 84 , longueur_fenetre - 80, 35, 35))
-    pygame.draw.rect(fenetre, rouge, (largeur_fenetre // 2 -12, longueur_fenetre - 80, 35, 35))
-    pygame.draw.rect(fenetre, bleu, (largeur_fenetre // 2 + 60, longueur_fenetre - 80, 35, 35))
-    #fenetre.blit(image, (largeur_fenetre // 2 - 84, longueur_fenetre - 80))
-    #fenetre.blit(image, (largeur_fenetre // 2 -12, longueur_fenetre - 80))
-    #fenetre.blit(image, (largeur_fenetre // 2 + 60, longueur_fenetre - 80))
+    blanc = (255, 255, 255)
 
+    carre_vert = pygame.Rect(largeur_fenetre // 2 - 84, longueur_fenetre - 80, 35, 35)
+    carre_rouge = pygame.Rect(largeur_fenetre // 2 - 12, longueur_fenetre - 80, 35, 35)
+    carre_bleu = pygame.Rect(largeur_fenetre // 2 + 60, longueur_fenetre - 80, 35, 35)
+
+    pygame.draw.rect(fenetre, vert, carre_vert)
+    pygame.draw.rect(fenetre, rouge, carre_rouge)
+    pygame.draw.rect(fenetre, bleu, carre_bleu)
+    #fenetre.blit(image_vert, carre_vert)
+    #fenetre.blit(image_rouge, carre_rouge)
+    #fenetre.blit(image_bleu, carre_bleu)
+
+    # compteur sur le carré des persos bloqués
+    carres = {1: carre_vert, 2: carre_rouge, 3: carre_bleu}
+    for perso in (1, 2, 3):
+        reste = fin_cooldown[perso] - maintenant
+        if reste > 0:
+            voile = pygame.Surface((35, 35), pygame.SRCALPHA)
+            voile.fill((0, 0, 0, 170))
+            fenetre.blit(voile, carres[perso])
+            chiffre = police.render(str(reste // 100 / 10), True, blanc)
+            fenetre.blit(chiffre, chiffre.get_rect(center=carres[perso].center))
 
 
 

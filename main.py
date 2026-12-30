@@ -15,6 +15,7 @@ pygame.joystick.init()
 
 fenetre = pygame.display.set_mode((800, 600), pygame.SCALED | pygame.FULLSCREEN)
 
+police_compteur = pygame.font.SysFont(None, 22)
 police = pygame.font.SysFont(None, 36)
 temps_depart = pygame.time.get_ticks()
 
@@ -77,7 +78,7 @@ secondes = 0
 centieme_de_seconde = 0
 
 fin_cooldown = {1: 0, 2: 0, 3: 0}
-COULDAWN = 2  # secondes de couldown entre deux changements de perso
+COULDAWN = 3  # secondes de couldown entre deux changements de perso
 touches_perso = {pygame.K_f: 1, pygame.K_g: 2, pygame.K_h: 3}
 boutons_perso = {5: 1, 2: 2, 3: 3}
 
@@ -174,13 +175,13 @@ while ouvert :
 
             #perso vert
             if not mode_admin and event.bouton in boutons_perso:
-                        nouveau = changement_perso.couldawn(boutons_perso[event.bouton], type_perso,
-                                                            pygame.time.get_ticks(), fin_cooldown, COULDAWN)
-                        if nouveau != type_perso:
-                            type_perso = nouveau
-                            nb_saut_perso, nb_dash_perso, saut, vitesse_max = changement_perso.changer_perso(type_perso)
-                            if type_perso == 2:
-                                nb_dash = 1
+                nouveau = changement_perso.couldawn(boutons_perso[event.bouton], type_perso,pygame.time.get_ticks(), fin_cooldown, COULDAWN)
+
+                if nouveau != type_perso:
+                    type_perso = nouveau
+                    nb_saut_perso, nb_dash_perso, saut, vitesse_max = changement_perso.changer_perso(type_perso)
+                    if type_perso == 2:
+                        nb_dash = 1
 
             #respawn
             if event.button == 8:
@@ -217,8 +218,7 @@ while ouvert :
 
         # on enclenche le saut si l'espace ou la fleche du haut est appuyée et s'il reste des sauts
         if event.type == pygame.KEYDOWN and not mode_admin and event.key in touches_perso:
-            nouveau = changement_perso.couldawn(touches_perso[event.key], type_perso,
-                                                pygame.time.get_ticks(), fin_cooldown, COULDAWN)
+            nouveau = changement_perso.couldawn(touches_perso[event.key], type_perso,pygame.time.get_ticks(), fin_cooldown, COULDAWN)
             if nouveau != type_perso:
                 type_perso = nouveau
                 nb_saut_perso, nb_dash_perso, saut, vitesse_max = changement_perso.changer_perso(type_perso)
@@ -426,7 +426,7 @@ while ouvert :
             pygame.draw.rect(fenetre, blanc, rect_affichage)
             pygame.draw.rect(fenetre, blanc, personnage1.move(-camera_x, 0))
         else:
-            changement_perso.afficher_couldawn(fenetre, largeur_fenetre, longueur_fenetre)
+            changement_perso.afficher_couldawn(fenetre, police_compteur, largeur_fenetre, longueur_fenetre,fin_cooldown, pygame.time.get_ticks())
             changement_perso.afficher_lettre(fenetre, police, largeur_fenetre, longueur_fenetre)
         
 
